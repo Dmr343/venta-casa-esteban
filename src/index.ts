@@ -120,7 +120,8 @@ export default {
       }
 
       if (request.method === "PUT") {
-        const updates = (await request.json()) as Partial<Article>[];
+        const body = (await request.json()) as { items?: Partial<Article>[] };
+        const updates = Array.isArray(body.items) ? body.items : [];
         const articles = await getArticles(env);
         const byId = new Map(articles.map((a) => [a.id, a]));
         for (const u of updates) {
@@ -130,11 +131,18 @@ export default {
           if (typeof u.nombre === "string") existing.nombre = u.nombre;
           if (typeof u.precio === "number" && Number.isFinite(u.precio)) existing.precio = u.precio;
           if (typeof u.descripcion === "string") existing.descripcion = u.descripcion;
-          if (typeof u.categoria === "string" && CATEGORY_ORDER.includes(u.categoria)) {
-            existing.categoria = u.categoria;
-          }
           if (typeof u.vendido === "boolean") existing.vendido = u.vendido;
           if (typeof u.oculto === "boolean") existing.oculto = u.oculto;
+          if (
+            typeof u.categoria === "string" &&
+            CATEGORY_ORDER.includes(u.categoria) &&
+            u.categoria !== existing.categoria
+          ) {
+            existing.categoria = u.categoria;
+            // Se movió de área: lo mandamos al final de la nueva sección.
+            const maxOrden = articles.reduce((max, a) => Math.max(max, a.orden), 0);
+            existing.orden = maxOrden + 1;
+          }
         }
         await saveArticles(env, articles);
         return json({ ok: true });
@@ -156,9 +164,7 @@ export default {
         const oculto = body.oculto === true;
 
         const articles = await getArticles(env);
-        const maxOrden = articles
-          .filter((a) => a.categoria === categoria)
-          .reduce((max, a) => Math.max(max, a.orden), 0);
+        const maxOrden = articles.reduce((max, a) => Math.max(max, a.orden), 0);
         const baseId = slugify(nombre);
         let id = baseId;
         let n = 1;
