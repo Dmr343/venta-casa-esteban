@@ -41,6 +41,7 @@ export const SEED_ARTICLES: Article[] = [
     categoria: "Área de cocina",
     nombre: 'Refrigeradora "Daewoo"',
     precio: 115000,
+    precioAnterior: 130000,
     descripcion:
       'Estado: Usada - Muy buen estado.\nMuy buen estado estético y funcional. Enfría y congela correctamente. Leve desgaste estético normal por el uso.\nMaterial: Gabinete metálico con bandejas internas de vidrio.\nCaracterísticas: Refrigeradora de marca "Daewoo", modelo PR-1611XE, con congelador superior. Conserva todas sus bandejas y componentes originales.\nMedidas: Alto 168 cm, frente 60 cm, profundidad 65 cm.',
     imagenes: ["refrigeradora-1.jpg", "refrigeradora-2.jpg"],

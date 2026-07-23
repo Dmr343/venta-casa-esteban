@@ -130,6 +130,13 @@ export default {
           if (!existing) continue;
           if (typeof u.nombre === "string") existing.nombre = u.nombre;
           if (typeof u.precio === "number" && Number.isFinite(u.precio)) existing.precio = u.precio;
+          if ("precioAnterior" in u) {
+            if (typeof u.precioAnterior === "number" && Number.isFinite(u.precioAnterior) && u.precioAnterior > 0) {
+              existing.precioAnterior = u.precioAnterior;
+            } else {
+              delete existing.precioAnterior;
+            }
+          }
           if (typeof u.descripcion === "string") existing.descripcion = u.descripcion;
           if (typeof u.vendido === "boolean") existing.vendido = u.vendido;
           if (typeof u.oculto === "boolean") existing.oculto = u.oculto;
@@ -162,6 +169,10 @@ export default {
           : [];
         const vendido = body.vendido === true;
         const oculto = body.oculto === true;
+        const precioAnterior =
+          typeof body.precioAnterior === "number" && Number.isFinite(body.precioAnterior) && body.precioAnterior > 0
+            ? body.precioAnterior
+            : undefined;
 
         const articles = await getArticles(env);
         const maxOrden = articles.reduce((max, a) => Math.max(max, a.orden), 0);
@@ -178,6 +189,7 @@ export default {
           categoria,
           nombre,
           precio,
+          ...(precioAnterior !== undefined ? { precioAnterior } : {}),
           descripcion,
           imagenes,
           vendido,

@@ -110,7 +110,11 @@ function articleCard(a: Article): string {
       </div>
       <div class="card-body">
         <h3>${esc(a.nombre)}</h3>
-        <p class="price">${formatPrice(a.precio)}</p>
+        <p class="price">${
+          a.precioAnterior && a.precioAnterior > a.precio
+            ? `<span class="price-old">${formatPrice(a.precioAnterior)}</span> `
+            : ""
+        }${formatPrice(a.precio)}</p>
         <button class="details-toggle" type="button">Ver detalles ▾</button>
         <div class="desc">
           ${descriptionHtml(a.descripcion)}
@@ -189,6 +193,7 @@ const BASE_STYLES = `
   .card-body { padding: 12px 14px 14px; }
   .card-body h3 { margin: 0 0 2px; font-size: 15px; font-weight: 700; }
   .card-body .price { color: var(--red); font-weight: 700; font-size: 15px; margin: 0 0 6px; }
+  .price-old { color: #8a7f72; font-weight: 500; font-size: 12.5px; text-decoration: line-through; }
   .details-toggle { background: none; border: none; color: #8a7f72; font-size: 12px; font-weight: 600; padding: 0; cursor: pointer; }
   .desc { display: none; font-size: 12.5px; line-height: 1.5; color: #5a5148; margin-top: 8px; }
   .desc.open { display: block; }
@@ -475,6 +480,7 @@ function adminItemHtml(a: Article): string {
         <div class="row1">
           <input type="text" class="nombre" data-field="nombre" value="${esc(a.nombre)}" />
           <input type="number" data-field="precio" value="${a.precio}" step="1000" />
+          <input type="number" class="precio-anterior" data-field="precioAnterior" value="${a.precioAnterior ?? ""}" step="1000" placeholder="Precio anterior (oferta)" />
         </div>
         <textarea data-field="descripcion">${esc(a.descripcion)}</textarea>
         <div class="toggles">
@@ -530,6 +536,7 @@ export function renderAdmin(articles: Article[]): string {
   .item input[type=text], .item input[type=number] { padding:6px 8px; border:1px solid #ddd; border-radius:6px; font-size:14px; }
   .item input[type=text].nombre { flex:1; min-width:180px; font-weight:600; }
   .item input[type=number] { width:110px; }
+  .item input.precio-anterior { width:190px; }
   .item textarea { width:100%; min-height:60px; padding:6px 8px; border:1px solid #ddd; border-radius:6px; font-size:13px; font-family:inherit; }
   .item .toggles { display:flex; gap:16px; font-size:13px; }
   .item .toggles label { display:flex; align-items:center; gap:4px; }
@@ -558,6 +565,8 @@ export function renderAdmin(articles: Article[]): string {
       <input type="text" id="newNombre" />
       <label>Precio</label>
       <input type="number" id="newPrecio" step="1000" />
+      <label>Precio anterior (opcional, para mostrar oferta tachada)</label>
+      <input type="number" id="newPrecioAnterior" step="1000" />
       <label>Descripción</label>
       <textarea id="newDescripcion"></textarea>
       <label>Fotos</label>
@@ -591,10 +600,12 @@ export function renderAdmin(articles: Article[]): string {
         const categoria = el.querySelector('[data-field=categoria]').value;
         const nombre = el.querySelector('[data-field=nombre]').value.trim();
         const precio = Number(el.querySelector('[data-field=precio]').value);
+        const precioAnteriorRaw = el.querySelector('[data-field=precioAnterior]').value.trim();
+        const precioAnterior = precioAnteriorRaw === '' ? null : Number(precioAnteriorRaw);
         const descripcion = el.querySelector('[data-field=descripcion]').value;
         const vendido = el.querySelector('[data-field=vendido]').checked;
         const oculto = el.querySelector('[data-field=oculto]').checked;
-        return { id, categoria, nombre, precio, descripcion, vendido, oculto };
+        return { id, categoria, nombre, precio, precioAnterior, descripcion, vendido, oculto };
       });
       status.textContent = 'Guardando...';
       const res = await fetch('/api/articles', {
@@ -664,6 +675,8 @@ export function renderAdmin(articles: Article[]): string {
       const status = document.getElementById('addStatus');
       const nombre = document.getElementById('newNombre').value.trim();
       const precio = Number(document.getElementById('newPrecio').value);
+      const precioAnteriorRaw = document.getElementById('newPrecioAnterior').value.trim();
+      const precioAnterior = precioAnteriorRaw === '' ? null : Number(precioAnteriorRaw);
       if (!nombre || !Number.isFinite(precio) || precio < 0) {
         status.textContent = 'Completa nombre y precio válidos.';
         return;
@@ -685,6 +698,7 @@ export function renderAdmin(articles: Article[]): string {
             categoria: document.getElementById('newCategoria').value,
             nombre,
             precio,
+            precioAnterior,
             descripcion: document.getElementById('newDescripcion').value,
             imagenes: paths,
             vendido: document.getElementById('newVendido').checked,

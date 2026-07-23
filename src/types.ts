@@ -3,6 +3,9 @@ export interface Article {
   categoria: string;
   nombre: string;
   precio: number;
+  // Precio anterior (opcional): si está presente y es mayor que `precio`,
+  // se muestra tachado junto al precio actual como oferta/descuento.
+  precioAnterior?: number;
   descripcion: string;
   imagenes: string[];
   vendido: boolean;
