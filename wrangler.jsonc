@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "venta-casa-esteban",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ARTICLES",
+      "id": "310a359dc00e45259b3cc5cedc2e1a3b"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
